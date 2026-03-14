@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rokto Seba - Blood Donation App</title>
+<style>
+body{margin:0;font-family:Poppins,sans-serif;background:#f4f6f9;}
+header{display:flex;align-items:center;gap:10px;justify-content:center;padding:10px;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,0.1);}
+header img{height:50px;border-radius:8px;}
+header span{color:#e53935;font-weight:600;font-size:22px;}
+.container{padding:20px;}
+.card{background:white;padding:20px;margin-bottom:20px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.1);}
+.section{display:none;}
+.section.active{display:block;}
+input, select, textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:5px;}
+button{padding:10px 15px;background:#e53935;color:white;border:none;border-radius:5px;cursor:pointer;margin-top:10px;}
+button:hover{background:#c62828;}
+.navbar{position:fixed;bottom:0;width:100%;background:#fff;display:flex;justify-content:space-around;padding:10px 0;box-shadow:0 -2px 5px rgba(0,0,0,0.1);}
+.navbar div{cursor:pointer;text-align:center;font-size:14px;}
+table{width:100%;border-collapse:collapse;margin:10px 0;}
+th,td{border:1px solid #ccc;padding:10px;text-align:center;}
+th{background:#e53935;color:white;}
+</style>
+</head>
+<body>
+
+<!-- Header with Logo -->
+<header>
+<img src="https://image2url.com/r2/default/images/1773503745969-9cf3cc38-ae92-425f-8b5c-78e6a3865c20.png" alt="Rokto Seba Logo">
+<span>Rokto Seba</span>
+</header>
+
+<div class="container">
+
+<!-- LOGIN -->
+<div id="login" class="section active">
+<div class="card">
+<h2>Login</h2>
+<input id="loginEmail" placeholder="Email">
+<input id="loginPassword" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p>No account? <a href="#" onclick="show('register')">Register</a></p>
+</div>
+</div>
+
+<!-- REGISTER -->
+<div id="register" class="section">
+<div class="card">
+<h2>Create Account</h2>
+<input id="regName" placeholder="Full Name">
+<input id="regPhone" placeholder="Phone Number">
+<input id="regEmail" placeholder="Email">
+<select id="regBlood">
+<option value="">Blood Group</option>
+<option>A+</option><option>A-</option>
+<option>B+</option><option>B-</option>
+<option>O+</option><option>O-</option>
+<option>AB+</option><option>AB-</option>
+</select>
+<input id="regPassword" type="password" placeholder="Password">
+<button onclick="register()">Register</button>
+</div>
+</div>
+
+<!-- HOME -->
+<div id="home" class="section">
+<div class="card">
+<h2>Welcome to Rokto Seba</h2>
+<p>Find blood donors quickly and save lives.</p>
+</div>
+<div class="card">
+<div style="display:flex;justify-content:space-around;">
+<div onclick="show('donors')">👥<br>Donors</div>
+<div onclick="show('request')">🩸<br>Request</div>
+<div onclick="show('hospital')">🏥<br>Hospitals</div>
+<div onclick="show('profile')">👤<br>Profile</div>
+</div>
+</div>
+</div>
+
+<!-- DONORS -->
+<div id="donors" class="section">
+<div class="card">
+<h2>Search Donors</h2>
+<select id="searchBlood">
+<option value="">Blood Group</option>
+<option>A+</option><option>A-</option>
+<option>B+</option><option>B-</option>
+<option>O+</option><option>O-</option>
+<option>AB+</option><option>AB-</option>
+</select>
+<input id="searchLocation" placeholder="Location">
+<button onclick="getDonors()">Search</button>
+</div>
+<div id="donorList"></div>
+</div>
+
+<!-- REQUEST -->
+<div id="request" class="section">
+<div class="card">
+<h2>Blood Request</h2>
+<input id="reqPatient" placeholder="Patient Name">
+<select id="reqBlood">
+<option value="">Blood Group</option>
+<option>A+</option><option>A-</option>
+<option>B+</option><option>B-</option>
+<option>O+</option><option>O-</option>
+<option>AB+</option><option>AB-</option>
+</select>
+<input id="reqHospital" placeholder="Hospital Name">
+<input id="reqLocation" placeholder="Location">
+<input id="reqContact" placeholder="Contact Number">
+<textarea id="reqDescription" placeholder="Description"></textarea>
+<button onclick="postRequest()">Post Request</button>
+</div>
+</div>
+
+<!-- HOSPITAL -->
+<div id="hospital" class="section">
+<div id="hospitalList" class="card"></div>
+</div>
+
+<!-- PROFILE -->
+<div id="profile" class="section">
+<div class="card" style="text-align:center">
+<img src="https://i.pravatar.cc/120" style="border-radius:50%">
+<h2 id="profileName">User</h2>
+<p id="profileBlood">Blood Group: -</p>
+<p id="profileLocation">Location: -</p>
+<button onclick="logout()">Logout</button>
+</div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="admin" class="section">
+<div class="card" style="text-align:center">
+<h2>Admin Dashboard</h2>
+<table id="usersTable"><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Blood</th><th>Location</th></tr></thead><tbody></tbody></table>
+<table id="requestsTable"><thead><tr><th>ID</th><th>Patient</th><th>Blood</th><th>Hospital</th><th>Location</th><th>Contact</th></tr></thead><tbody></tbody></table>
+</div>
+</div>
+
+</div>
+
+<!-- Navbar -->
+<div class="navbar">
+<div onclick="show('home')">🏠<br>Home</div>
+<div onclick="show('donors')">👥<br>Donors</div>
+<div onclick="show('request')">🩸<br>Request</div>
+<div onclick="show('hospital')">🏥<br>Hospitals</div>
+<div onclick="show('profile')">👤<br>Profile</div>
+</div>
+
+<script>
+const API_URL="https://rokto-seba.onrender.com/api"; // Replace with your backend URL
+
+// Simple navigation
+function show(id){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+// LOGIN
+async function login(){
+const email=document.getElementById('loginEmail').value;
+const password=document.getElementById('loginPassword').value;
+const res=await fetch(API_URL+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+const data=await res.json();
+if(data.token){localStorage.setItem('token',data.token);show('home');loadProfile();if(data.user.role==='admin') showAdmin();} else alert(data.error);}
+  
+// REGISTER
+async function register(){
+const name=document.getElementById('regName').value;
+const phone=document.getElementById('regPhone').value;
+const email=document.getElementById('regEmail').value;
+const blood_group=document.getElementById('regBlood').value;
+const password=document.getElementById('regPassword').value;
+const res=await fetch(API_URL+'/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,phone,password,blood_group})});
+const data=await res.json();
+alert(data.message||data.error);show('login');}
+
+// LOGOUT
+function logout(){localStorage.removeItem('token');show('login');}
+
+// LOAD PROFILE
+async function loadProfile(){
+const token=localStorage.getItem('token'); if(!token) return;
+const res=await fetch(API_URL+'/auth/user/1'); // Example user ID
+const data=await res.json();
+document.getElementById('profileName').innerText=data.name;
+document.getElementById('profileBlood').innerText='Blood Group: '+data.blood_group;
+document.getElementById('profileLocation').innerText='Location: '+data.location;
+}
+
+// GET DONORS
+async function getDonors(){
+const blood=document.getElementById('searchBlood').value;
+const location=document.getElementById('searchLocation').value;
+let url=API_URL+'/donors?blood_group='+blood+'&location='+location;
+const res=await fetch(url);
+const data=await res.json();
+let html='<div class="card">';
+data.forEach(d=>{html+=`<p>${d.name} | ${d.blood_group} | ${d.location} | ${d.phone}</p>`});
+html+='</div>';
+document.getElementById('donorList').innerHTML=html;
+}
+
+// POST REQUEST
+async function postRequest(){
+const patient=document.getElementById('reqPatient').value;
+const blood=document.getElementById('reqBlood').value;
+const hospital=document.getElementById('reqHospital').value;
+const location=document.getElementById('reqLocation').value;
+const contact=document.getElementById('reqContact').value;
+const description=document.getElementById('reqDescription').value;
+const res=await fetch(API_URL+'/requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({patient_name:patient,blood_group:blood,hospital,location,contact,description,user_id:1})});
+const data=await res.json();alert(data.message||data.error);}
+
+// ADMIN DASHBOARD
+async function showAdmin(){
+show('admin');
+const users=await fetch(API_URL+'/donors').then(r=>r.json());
+let tbody=document.querySelector("#usersTable tbody"); tbody.innerHTML='';
+users.forEach(u=>{tbody.innerHTML+=`<tr><td>${u.id||''}</td><td>${u.name}</td><td>${u.email}</td><td>${u.blood_group}</td><td>${u.location}</td></tr>`;});
+const reqs=await fetch(API_URL+'/requests').then(r=>r.json());
+tbody=document.querySelector("#requestsTable tbody"); tbody.innerHTML='';
+reqs.forEach(r=>{tbody.innerHTML+=`<tr><td>${r.id}</td><td>${r.patient_name}</td><td>${r.blood_group}</td><td>${r.hospital}</td><td>${r.location}</td><td>${r.contact}</td></tr>`;});
+}
+</script>
+
+</body>
+</html>
